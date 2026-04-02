@@ -1,0 +1,48 @@
+# Manual stream name mappings for channels where fuzzy matching fails or
+# produces ambiguous results.
+#
+# Key:   Exact canonical channel name as listed in config.yaml (case-sensitive)
+# Value: List of stream name patterns to search for, one per provider in the
+#        same priority order as config.yaml providers.
+#        Matching is case-insensitive exact string search against raw stream names.
+#        Use "-" or omit trailing entries for providers that don't carry that channel.
+#
+# When to use overrides:
+#   - The tool flags a match with a yellow warning (score < 0.85)
+#   - The wrong stream is being matched (check with --dry-run --verbose)
+#   - The channel name is too short/ambiguous for reliable fuzzy matching
+#   - Provider uses a completely different name for the same channel
+#
+# Example: "NFL RedZone" is hard to match because providers spell it differently.
+# The override pins the exact stream name to search for per provider.
+
+overrides:
+  "NFL RedZone":
+    - "NFL Red Zone"       # Provider A calls it this
+    - "NFL RedZone"        # Provider B
+    - "NFL Redzone HD"     # Provider C
+
+  "beIN Sports":
+    - "beIN SPORTS 1"
+    - "beIN Sports HD"
+    - "bein sports"
+
+  "beIN Sports 2":
+    - "beIN SPORTS 2"
+    - "beIN Sports 2 HD"
+    - "bein sports 2"
+
+  "beIN Sports 3":
+    - "beIN SPORTS 3"
+    - "beIN Sports 3 HD"
+    - "bein sports 3"
+
+  "Peacock Sports":
+    - "Peacock Premium"
+    - "NBC Peacock"
+    - "Peacock Sports"
+
+  "Paramount Plus Sports":
+    - "Paramount+"
+    - "Paramount Plus"
+    - "CBS Paramount+"

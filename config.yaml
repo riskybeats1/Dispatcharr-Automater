@@ -1,0 +1,148 @@
+dispatcharr:
+  url: "http://192.168.1.50:8080"
+  username: "admin"
+  password: "yourpassword"
+
+# Providers listed in priority order for stream failover.
+# The "name" must exactly match the M3U account name as it appears in
+# Dispatcharr (case-sensitive). Check your Dispatcharr M3U settings to
+# confirm the exact name. You can also verify by running with --dry-run
+# — the tool will warn if a provider name matches zero streams.
+providers:
+  - name: "Provider A"
+    priority: 1
+  - name: "Provider B"
+    priority: 2
+  - name: "Provider C"
+    priority: 3
+
+# The field name on stream objects returned by /api/m3u/streams/ that
+# identifies which M3U account the stream belongs to.
+# Common values: "provider", "account_name". Leave as "provider" unless
+# your Dispatcharr version uses a different field (check with --dry-run
+# and the Swagger UI at {url}/api/schema/swagger-ui/).
+stream_provider_field: "provider"
+
+# Regex patterns stripped from stream names before fuzzy matching.
+# Applied left to right. Use this to remove noise that prevents good matches.
+# Examples: "[US] ESPN HD" → "ESPN", "Fox Sports 1 4K" → "Fox Sports 1"
+normalizers:
+  - "^\\[.*?\\]\\s*"           # Remove [US], [UK], [CA] etc. prefixes
+  - "\\s+(HD|SD|FHD|4K|UHD)$"  # Remove quality suffixes
+  - "\\s*\\|.*$"               # Remove pipe-separated suffixes (e.g. "ESPN | East")
+  - "^\\s*\\d+\\.\\s*"        # Remove leading numbering (e.g. "1. ESPN")
+
+# Fuzzy match score threshold (0.0–1.0).
+# Streams scoring at or above this are considered a match.
+# Matches below 0.85 are flagged with a warning — consider adding an override.
+# Raise this value if you're seeing too many false-positive matches.
+match_threshold: 0.75
+
+# Channel groups to create, in display order.
+# Groups whose names start with "Sports:" or equal "Broadcast Sports" are
+# considered "managed" — they are wiped and rebuilt on every run.
+# WARNING: Any group in Dispatcharr whose name starts with "Sports:" will
+# be deleted. Do not manually name groups with this prefix.
+#
+# Channel numbering is auto-assigned per group:
+#   Group 0 → channels 200, 201, 202...
+#   Group 1 → channels 300, 301, 302...
+# Max channels_per_group = channel_number_block_size - 1 (default: 99).
+groups:
+
+  - name: "Sports: NFL"
+    channels:
+      - ESPN
+      - ESPN2
+      - NFL Network
+      - NFL RedZone
+      - Fox Sports 1
+      - Fox Sports 2
+      - CBS Sports Network
+      - NBC Sports
+
+  - name: "Sports: NBA"
+    channels:
+      - ESPN
+      - ESPN2
+      - TNT
+      - NBA TV
+      - Fox Sports 1
+
+  - name: "Sports: MLB"
+    channels:
+      - ESPN
+      - ESPN2
+      - MLB Network
+      - Fox Sports 1
+      - TBS
+      - Apple TV+ Sports
+
+  - name: "Sports: NHL"
+    channels:
+      - ESPN
+      - ESPN2
+      - TNT
+      - TBS
+      - NHL Network
+      - ABC
+
+  - name: "Sports: College"
+    channels:
+      - ESPN
+      - ESPN2
+      - ESPNU
+      - Fox Sports 1
+      - Fox Sports 2
+      - CBS Sports Network
+      - Big Ten Network
+      - SEC Network
+      - ACC Network
+      - Pac-12 Network
+
+  - name: "Sports: Soccer"
+    channels:
+      - ESPN
+      - ESPN2
+      - Fox Sports 1
+      - Fox Sports 2
+      - TNT
+      - TBS
+      - beIN Sports
+      - beIN Sports 2
+      - beIN Sports 3
+      - Univision
+      - TUDN
+      - NBC Sports
+
+  - name: "Sports: Other"
+    channels:
+      - ESPN
+      - ESPN2
+      - Golf Channel
+      - Tennis Channel
+      - Olympic Channel
+      - CBS Sports Network
+      - Fox Sports 1
+
+  - name: "Broadcast Sports"
+    channels:
+      - ABC
+      - NBC
+      - CBS
+      - Fox
+      - TNT
+      - TBS
+      - TruTV
+      - USA Network
+      - Peacock Sports
+      - Paramount Plus Sports
+
+# Base channel number for the first group.
+channel_number_start: 200
+
+# Each group gets a block of this many numbers.
+# Group 0: 200-299, Group 1: 300-399, etc.
+# If a group has more channels than (block_size - 1), numbers will overlap
+# with the next group. Increase this value if needed.
+channel_number_block_size: 100
